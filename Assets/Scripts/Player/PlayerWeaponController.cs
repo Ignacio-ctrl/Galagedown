@@ -19,6 +19,9 @@ public class PlayerWeaponController : MonoBehaviour
     private readonly SimpleArrayStack<WeaponType> weaponHistory =new SimpleArrayStack<WeaponType>(5);
     private readonly int[] ownedTiers = {1,0,0,0};
 
+    public static event System.Action<WeaponType> OnWeaponChanged;
+    public WeaponType CurrentWeaponType => currentWeaponType;
+
     public AbstractWeapon CurrentWeapon => currentWeapon;
 
     private void Awake()
@@ -93,6 +96,7 @@ public class PlayerWeaponController : MonoBehaviour
         currentWeapon = weapon;
         currentWeaponType = type;
 
+        OnWeaponChanged?.Invoke(currentWeaponType);
         
         return true;
     }

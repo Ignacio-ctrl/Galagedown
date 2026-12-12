@@ -1,3 +1,4 @@
+using System.Net.Sockets;
 using TMPro;
 using UnityEngine;
 
@@ -21,6 +22,11 @@ public class ScoreManager : MonoBehaviour
     public void AddScore(int points)
     {
         CurrentScore += points;
+
+        if(scoreText.text != null)
+        {
+            scoreText.text = "Puntos: " + CurrentScore;
+        }
         Debug.Log("Puntuación actual: " + CurrentScore);
         // aca agregamos llamada a la funcion que actualiza el texto en pantalla
     }

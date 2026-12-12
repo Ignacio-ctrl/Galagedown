@@ -5,12 +5,17 @@ public class health : MonoBehaviour
 {
     [SerializeField] public float aHealth;
 
+    public static event System.Action OnPlayerDamaged;
+
+
     public int CurrentScore { get; private set; }
     public void TakeDamage(float damage)
     {
-        if (aHealth <= 0) return; 
+        if (aHealth <= 0 || damage <= 0) return; 
 
         aHealth -= damage;
+
+        OnPlayerDamaged?.Invoke();
         Debug.Log("Player hit! Remaining health: " + aHealth);
 
         if (aHealth <= 0)

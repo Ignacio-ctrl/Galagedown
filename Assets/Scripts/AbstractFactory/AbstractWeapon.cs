@@ -22,6 +22,8 @@ public abstract class AbstractWeapon : MonoBehaviour
     private GameObject bulletPrefab;
     private float nextFireTime = 0f;
 
+    public static event System.Action OnWeaponFired;
+
     private void Awake()
     {
         RebuildStats();
@@ -54,6 +56,8 @@ public abstract class AbstractWeapon : MonoBehaviour
             
 
         Fire();
+
+        OnWeaponFired?.Invoke();
 
         //Cooldown calculado por los decoradores
         nextFireTime = Time.time + currentStats.Cooldown;

@@ -52,8 +52,12 @@ GameObject:
   - component: {fileID: 3493519861099058635}
   - component: {fileID: 2304593291368462288}
   - component: {fileID: 620757278938757409}
+  - component: {fileID: 2814718730541706324}
   - component: {fileID: 6163003694947283461}
   - component: {fileID: -8970624455582706240}
+  - component: {fileID: -6404446462731329656}
+  - component: {fileID: 275377672663288179}
+  - component: {fileID: 2225494789324961084}
   m_Layer: 6
   m_Name: TinyShip1
   m_TagString: Player
@@ -448,25 +452,15 @@ CompositeCollider2D:
   m_ColliderPaths:
   - m_Collider: {fileID: 6983442457481672092}
     m_ColliderPaths:
-    - - X: -3239101
-        Y: -1692207
-      - X: -7730655
-        Y: -1692207
-      - X: -7730655
-        Y: -8080654
-      - X: -3239101
-        Y: -8080654
+    - - X: 1349588
+        Y: 8128949
+      - X: -1388453
+        Y: 8128949
+      - X: -1388453
+        Y: 4201890
+      - X: 1349588
+        Y: 4201890
   - m_Collider: {fileID: 3729925319858879081}
-    m_ColliderPaths:
-    - - X: 3506438
-        Y: 4555453
-      - X: -3461544
-        Y: 4555453
-      - X: -3461544
-        Y: -6536661
-      - X: 3506438
-        Y: -6536661
-  - m_Collider: {fileID: 2242791691039099131}
     m_ColliderPaths:
     - - X: 7775282
         Y: -1780994
@@ -476,16 +470,26 @@ CompositeCollider2D:
         Y: -8036040
       - X: 7775282
         Y: -8036040
+  - m_Collider: {fileID: 2242791691039099131}
+    m_ColliderPaths:
+    - - X: 3506438
+        Y: 4555453
+      - X: -3461544
+        Y: 4555453
+      - X: -3461544
+        Y: -6536661
+      - X: 3506438
+        Y: -6536661
   - m_Collider: {fileID: 5665404566045455339}
     m_ColliderPaths:
-    - - X: 1349588
-        Y: 8128949
-      - X: -1388453
-        Y: 8128949
-      - X: -1388453
-        Y: 4201890
-      - X: 1349588
-        Y: 4201890
+    - - X: -3239101
+        Y: -1692207
+      - X: -7730655
+        Y: -1692207
+      - X: -7730655
+        Y: -8080654
+      - X: -3239101
+        Y: -8080654
   m_CompositePaths:
     m_Paths:
     - - {x: -0.3239394, y: -0.8080654}
@@ -575,6 +579,18 @@ PolygonCollider2D:
       - {x: -0.06722529, y: 0.14754926}
       - {x: -0.0855494, y: 0.05990146}
   m_UseDelaunayMesh: 0
+--- !u!114 &2814718730541706324
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2066137111344170091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c12834d449db23041aad51ef2e4227f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerInventory
 --- !u!114 &6163003694947283461
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -603,6 +619,53 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4011aaa250146254aa4cb1fcb36f9d87, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCommandInput
+--- !u!114 &-6404446462731329656
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2066137111344170091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e03dfc971b101f944843eccc4bb13cc2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDamageFlash
+  sprite: {fileID: 4409436781035201586}
+  FinalColor: {r: 1, g: 0, b: 0, a: 1}
+  flashDuration: 0.1
+  flashCoolDown: 0.25
+--- !u!114 &275377672663288179
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2066137111344170091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98b83853023491f4e8561551de8fd9ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerWeaponController
+  normal: {fileID: 8799308702686277206, guid: 65f902d043bcb164d9d57f2e1d5493ce, type: 3}
+  escopeta: {fileID: 150846921043629553, guid: 27624cf78651a10459c45170b0201e35, type: 3}
+  circular: {fileID: -5044960500512334055, guid: 64321052a0337674e85c3fdc0e00185e, type: 3}
+  escopetaDoble: {fileID: 8559192878989271959, guid: 71cdd0df60989bf46929bd66d03e6b9e, type: 3}
+--- !u!114 &2225494789324961084
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2066137111344170091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa6c3136348b19d4eb772dec2a6f3df6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerUpgradeManager
+  ship: {fileID: 8293403954181875729}
+  weapons: {fileID: 275377672663288179}
+  wave: {fileID: 6163003694947283461}
 --- !u!1 &4142786203588069788
 GameObject:
   m_ObjectHideFlags: 0
