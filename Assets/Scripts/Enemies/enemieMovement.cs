@@ -5,11 +5,7 @@ using Galagedon.DataStructures.CoreStructures;
 [RequireComponent(typeof(Rigidbody2D))]
 public class enemieMovement : MonoBehaviour, IDifficultyConfigurable
 {
-    private enum EnemyAction
-    {
-        Wait,
-        ChasePlayer // Saque el estado "Regroup"
-    }
+   
 
     private NavigationGrid navigationGrid;
 
@@ -36,18 +32,14 @@ public class enemieMovement : MonoBehaviour, IDifficultyConfigurable
     [Header("Jugador")]
     [SerializeField] private GameObject Player;
 
-    [Header("Decisiones")]
-    [SerializeField] private float decisionInterval = 0.2f;
+   
 
-    [Header("Estado actual - observar en Play")]
-    [SerializeField] private EnemyAction currentAction;
-    [SerializeField] private float currentSpeed;
+ 
 
     private Rigidbody2D rb;
-    private float decisionTimer;
+    
 
-    private readonly IPriorityQueue<EnemyAction> decisions =
-        new PriorityQueue<EnemyAction>();
+  
 
     private Vector2 lastPathTarget;
 
@@ -61,64 +53,19 @@ public class enemieMovement : MonoBehaviour, IDifficultyConfigurable
             Player = GameObject.FindWithTag("Player");
         }
 
-        EvaluateSituation();
+        
 
         InvokeRepeating(nameof(enemieShot), fireInterval, fireInterval);
 
         navigationGrid = FindFirstObjectByType<NavigationGrid>();
     }
 
-    private void Update()
-    {
-        decisionTimer += Time.deltaTime;
-
-        if (decisionTimer >= decisionInterval)
-        {
-            decisionTimer = 0f;
-            EvaluateSituation();
-        }
-    }
-
-    private void UpdatePlayerReference()
-    {
-        if (Player == null || !Player.activeInHierarchy)
-        {
-            Player = GameObject.FindWithTag("Player");
-        }
-    }
-
-    private void EvaluateSituation()
-    {
-        UpdatePlayerReference();
-
-        decisions.Clear();
-
-        decisions.Enqueue(EnemyAction.Wait, 0);
-
-        // Como el jugador muere de forma definitiva (no revive), si Player != null, va directo a atacarlo
-        if (Player != null)
-        {
-            decisions.Enqueue(EnemyAction.ChasePlayer, 50);
-        }
-
-        currentAction = decisions.Dequeue();
-
-        currentSpeed = speed; // Ya no hay bonus de velocidad
-    }
 
     private void FixedUpdate()
     {
-        switch (currentAction)
+        if (Player != null)
         {
-            case EnemyAction.ChasePlayer:
-                if (Player != null)
-                {
-                    MoveTowards(Player.transform.position);
-                }
-                break;
-
-            case EnemyAction.Wait:
-                break;
+            MoveTowards(Player.transform.position);
         }
     }
 
@@ -141,7 +88,7 @@ public class enemieMovement : MonoBehaviour, IDifficultyConfigurable
             if (distance > stoppingDistance)
             {
                 float movement = Mathf.Min(
-                    currentSpeed * Time.fixedDeltaTime,
+                    speed * Time.fixedDeltaTime,
                     distance - stoppingDistance);
 
                 Vector2 nextPosition = Vector2.MoveTowards(
@@ -203,17 +150,14 @@ public class enemieMovement : MonoBehaviour, IDifficultyConfigurable
         Vector2 movement = Vector2.MoveTowards(
             rb.position,
             nextPosition,
-            currentSpeed * Time.fixedDeltaTime);
+            speed * Time.fixedDeltaTime);
 
         rb.MovePosition(movement);
     }
 
     private void enemieShot()
     {
-        if (currentAction != EnemyAction.ChasePlayer)
-        {
-            return;
-        }
+      
 
         if (Player == null ||
             bullet == null ||
@@ -241,7 +185,7 @@ public class enemieMovement : MonoBehaviour, IDifficultyConfigurable
     {
         speed = Mathf.Max(0f, speed);
         stoppingDistance = Mathf.Max(0.1f, stoppingDistance);
-        decisionInterval = Mathf.Max(0.02f, decisionInterval);
+        
     }
 
     public void ConfigureDifficulty(float speedMultiplier, float cadenceMultiplier)

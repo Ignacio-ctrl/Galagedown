@@ -36,11 +36,7 @@ public class RoundManager : MonoBehaviour
     //grafo de sectores de la ronda
     private ListGraph<string> graph = new ListGraph<string>();
 
-    private ListGraph<GraphNode<string>> dijkstraGraph = new ListGraph<GraphNode<string>>();
 
-    private SimpleArrayDictionary<string, GraphNode<string>> sectorNode = new SimpleArrayDictionary<string, GraphNode<string>>();
-
-    private DijsktraSolver<string> dijsktra = new DijsktraSolver<string>();
 
     private string currentSector = "Inicio";
 
@@ -84,7 +80,7 @@ public class RoundManager : MonoBehaviour
         graph.AddEdge("Boss", "Elite", 2);
         graph.AddEdge("Boss", "Tienda", 0);
 
-        PrepareDijkstra();
+        
 
         visitedSectorsTypes.Add(currentSector);
 
@@ -281,16 +277,21 @@ public class RoundManager : MonoBehaviour
             roundScores.Insert(roundEntry);
 
             // El BST devuelve las mejores puntuaciones primero
-            var bestRounds = roundScores.GetDescendingElements();
+            var bestRounds = roundScores.GetDescendingElements(3);
 
             message += "\nPuntos obtenidos: " + pointsEarned;
 
-            if (bestRounds.Count > 0)
-            {
-                ScoreEntry best = bestRounds[0];
+            message += "\n\nMEJORES RONDAS";
 
-                message += "\nMejor ronda: " + best.PlayerName + " - " + best.Points + " pts";
+            for (int i = 0; i < bestRounds.Count; i++)
+            {
+                ScoreEntry entry = bestRounds[i];
+
+                message += "\n#" + (i + 1) + " - " +
+                           entry.PlayerName + ": " +
+                           entry.Points + " pts";
             }
+
         }
 
 
@@ -316,9 +317,9 @@ public class RoundManager : MonoBehaviour
             return;
         }
 
-        string origin = (currentRound + 1) % 6 == 0 ? "AntesBoss" : currentSector;
+        
 
-        ISimpleDictionary<GraphNode<string>, Edge<GraphNode<string>>> distances = dijsktra.GetAllShortestPaths( sectorNode[origin], dijkstraGraph);
+        
 
         roundPanel.SetActive(true);
 
@@ -368,9 +369,14 @@ public class RoundManager : MonoBehaviour
                         text.text = sectorName + (visited ? " (Visitado)" : " (Nuevo)");
                     }
 
-                    int cost = distances[sectorNode[sectorName]].weight;
+                    int cost = options[i].weight;
 
-                    if(cost != int.MaxValue)
+                    if (cost > 0)
+                    {
+                        text.text += "\n+" + cost + " enemigos por spawner";
+                    }
+
+                    if (cost != int.MaxValue)
                     {
                         text.text += "\n+" + cost + " enemigos";
                     }
@@ -519,27 +525,8 @@ public class RoundManager : MonoBehaviour
 
         return null;
     }
-
-    private void PrepareDijkstra()
-    {
-        string[] sectors = graph.Vertices;
-
-        //crear nodos
-        foreach (string sector in sectors)
-        {
-            sectorNode.Add(sector, new GraphNode<string>(sector));
-        }
-
-        foreach (string sector in sectors)
-        {
-            ISimpleList<Edge<string>> neighbors = graph.GetNeighbors(sector);
-
-            for (int i = 0; i < neighbors.Count; i++)
-            {
-                dijkstraGraph.AddEdge(sectorNode[sector], sectorNode[neighbors[i].to], neighbors[i].weight);
-            }
-        }
-    }
+        
+    
 }
 
 

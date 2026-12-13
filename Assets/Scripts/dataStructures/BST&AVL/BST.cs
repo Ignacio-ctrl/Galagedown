@@ -137,10 +137,13 @@ public class BST<T> where T : IComparable
         return GetNodeHeight(node.Left) - GetNodeHeight(node.Right);
     }
 
-    public List<T> GetDescendingElements()
+    public ISimpleList<T> GetDescendingElements(int maxElements)
     {
-        List<T> result = new List<T>(count);
-        ReverseInOrderDFS(root, result);
+        ISimpleList<T> result =
+            new SimpleArrayList<T>(maxElements);
+
+        ReverseInOrderDFS(root, result, maxElements);
+
         return result;
     }
 
@@ -177,18 +180,24 @@ public class BST<T> where T : IComparable
         InOrderDFS(current.Right);
     }
 
-    void ReverseInOrderDFS(TreeNode<T> current, List<T> list)
+    void ReverseInOrderDFS(
+     TreeNode<T> current,
+     ISimpleList<T> list,
+     int maxElements)
     {
-        if (current == null) return;
+        if (current == null || list.Count >= maxElements)
+            return;
 
-        // primero procesamos primero el subarbol derecho (los mayores)
-        ReverseInOrderDFS(current.Right, list);
+        // Recorremos primero los valores mayores
+        ReverseInOrderDFS(current.Right, list, maxElements);
 
-        // agregamos ell nodo actual
+        if (list.Count >= maxElements)
+            return;
+
         list.Add(current.Value);
 
-        // desp procesamos el subarbol izquierdo (los menores)
-        ReverseInOrderDFS(current.Left, list);
+        // Recorremos los valores menores
+        ReverseInOrderDFS(current.Left, list, maxElements);
     }
 
     public void PostOrder()

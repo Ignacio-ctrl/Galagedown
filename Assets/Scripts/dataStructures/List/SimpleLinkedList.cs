@@ -139,6 +139,19 @@ namespace Galagedon.Estructuras
 
         // Métodos de la interfaz no implementados en este fragmento
         public void Insert(int index, T item) { throw new NotImplementedException(); }
-        public T[] ToArray() { throw new NotImplementedException(); }
+        public T[] ToArray() {
+
+            T[] result = new T[count];
+
+            LinkedNode<T> current = first;
+
+            for (int i = 0; i < count; i++)
+            {
+                result[i] = current.value;
+                current = current.next;
+            }
+
+            return result;
+        }
     }
 }

@@ -1,37 +1,68 @@
 using UnityEngine;
+using TMPro;
 using Galagedon.Estructuras;
 
 public class PlayerInventory : MonoBehaviour
 {
-    public SimpleLinkedList<string> itemsDelJugador;
+    private SimpleLinkedList<ShopItem> itemsDelJugador =
+        new SimpleLinkedList<ShopItem>();
 
-    void Start()
+    [SerializeField] private TMP_Text inventoryText;
+
+    private void Awake()
     {
-        itemsDelJugador = new SimpleLinkedList<string>();
-        
-        Debug.Log("--- INICIANDO INVENTARIO ---");
-        
-        // Agregamos items a la lista enlazada
-        itemsDelJugador.Add("Láser Básico");
-        itemsDelJugador.Add("Escudo");
-        itemsDelJugador.Add("Bomba");
+        // Arma inicial del jugador
+        ShopItem initialWeapon = new ShopItem(
+            "normal_1",
+            "Normal MK-I",
+            ShopCategory.Weapon,
+            ShopRarity.Common,
+            "Normal",
+            1,
+            1f);
 
-        // Debería decir 3
-        Debug.Log("Objetos en inventario: " + itemsDelJugador.Count); 
-        
-        // Probamos usar/eliminar un objeto
-        UsarObjeto("Escudo");
+        itemsDelJugador.Add(initialWeapon);
 
-        // Debería decir 2
-        Debug.Log("Objetos restantes: " + itemsDelJugador.Count); 
+        UpdateInventory();
     }
 
-    public void UsarObjeto(string nombreItem)
+    public void AddReward(ShopItem item)
     {
-        if (itemsDelJugador.Contains(nombreItem))
+        if (item == null)
+            return;
+
+        ShopItem[] items = itemsDelJugador.ToArray();
+
+        // Buscamos si ya tenemos una version anterior
+        foreach (ShopItem current in items)
         {
-            Debug.Log("Usando y consumiendo: " + nombreItem);
-            itemsDelJugador.Remove(nombreItem);
+            if (current.category == item.category &&
+                current.familyId == item.familyId)
+            {
+                if (current.tier >= item.tier)
+                    return;
+
+                itemsDelJugador.Remove(current);
+                break;
+            }
+        }
+
+        // Agregamos la nueva recompensa
+        itemsDelJugador.Add(item);
+
+        UpdateInventory();
+    }
+
+    private void UpdateInventory()
+    {
+        if (inventoryText == null)
+            return;
+
+        inventoryText.text = "INVENTARIO\n\n";
+
+        foreach (ShopItem item in itemsDelJugador.ToArray())
+        {
+            inventoryText.text += item.displayName + "\n";
         }
     }
 }

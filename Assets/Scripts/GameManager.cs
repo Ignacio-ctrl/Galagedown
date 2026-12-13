@@ -72,12 +72,15 @@ public class GameManager : MonoBehaviour
         if (IsGameOver)
             return;
 
+        
         State = GameState.GameOver;
 
         FinalScore = ScoreManager.Instance != null ? ScoreManager.Instance.CurrentScore: 0;
 
         // Lo siguen leyendo ScoreboardManager y scenesMan
         PlayerPrefs.SetInt("PuntajeFinal", FinalScore);
+
+        ScoreboardManager.SaveMatchScore(FinalScore);
 
         SceneManager.LoadScene(gameOverScene);
     }

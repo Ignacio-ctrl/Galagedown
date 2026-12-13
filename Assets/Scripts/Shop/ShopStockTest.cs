@@ -38,6 +38,8 @@ public class ShopStockTest : MonoBehaviour
     public ShopItem SelectedReward { get; private set; }
     public bool ShopOpen => shopOpen;
 
+    [SerializeField] private PlayerInventory inventory;
+
     private void Awake()
     {
         // Inicializa el catálogo de recompensas
@@ -275,6 +277,8 @@ public class ShopStockTest : MonoBehaviour
         if (item == null)
             return false;
 
+        bool granted;
+
         if (item.category == ShopCategory.Weapon)
         {
             if (weapons == null)
@@ -284,22 +288,30 @@ public class ShopStockTest : MonoBehaviour
                 item.familyId, out WeaponType type))
                 return false;
 
-            return weapons.ReceiveWeapon(
+            granted = weapons.ReceiveWeapon(
                 type,
                 item.tier,
-                item.effectValue
-            );
+                item.effectValue);
         }
-
-        if (item.category == ShopCategory.Upgrade)
+        else if (item.category == ShopCategory.Upgrade)
         {
             if (upgradeManager == null)
                 return false;
 
-            return upgradeManager.ReceiveShopUpgrade(item);
+            granted = upgradeManager.ReceiveShopUpgrade(item);
+        }
+        else
+        {
+            return false;
         }
 
-        return false;
+        // Si recibimos la recompensa, la guardamos
+        if (granted && inventory != null)
+        {
+            inventory.AddReward(item);
+        }
+
+        return granted;
     }
 
 
