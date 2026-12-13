@@ -1,5 +1,6 @@
 using Unity.Mathematics;
 using UnityEngine;
+using Galagedon.DataStructures.CoreStructures;
 
 [RequireComponent(typeof(Rigidbody2D))]
 public class enemieMovement : MonoBehaviour, IDifficultyConfigurable
@@ -9,6 +10,16 @@ public class enemieMovement : MonoBehaviour, IDifficultyConfigurable
         Wait,
         ChasePlayer // Saque el estado "Regroup"
     }
+
+    private NavigationGrid navigationGrid;
+
+    private ISimpleList<GraphNode<Vector2Int>> path;
+
+    private int pathIndex;
+
+    [SerializeField] private float pathRefreshInterval = 0.75f;
+
+    private float nextPathTime;
 
     [Header("Movimiento")]
     [SerializeField] private float speed = 3f;
@@ -38,6 +49,8 @@ public class enemieMovement : MonoBehaviour, IDifficultyConfigurable
     private readonly IPriorityQueue<EnemyAction> decisions =
         new PriorityQueue<EnemyAction>();
 
+    private Vector2 lastPathTarget;
+
     private void Start()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -51,6 +64,8 @@ public class enemieMovement : MonoBehaviour, IDifficultyConfigurable
         EvaluateSituation();
 
         InvokeRepeating(nameof(enemieShot), fireInterval, fireInterval);
+
+        navigationGrid = FindFirstObjectByType<NavigationGrid>();
     }
 
     private void Update()
@@ -110,31 +125,87 @@ public class enemieMovement : MonoBehaviour, IDifficultyConfigurable
     private void MoveTowards(Vector2 target)
     {
         Vector2 direction = target - rb.position;
+
         float distance = direction.magnitude;
 
         if (distance < 0.0001f)
-        {
             return;
-        }
 
-        // Solo avanza hacia el objetivo si está más lejos que la stoppingDistance
-        // Si está más cerca, se queda quieto manteniendo la distancia
-        if (distance > stoppingDistance)
+        // Si el camino esta libre, perseguimos directamente
+        if (navigationGrid == null ||
+            navigationGrid.CanMoveStraight(rb.position, target))
         {
-            Vector2 nextPosition = Vector2.MoveTowards(
-                rb.position,
-                target,
-                currentSpeed * Time.fixedDeltaTime);
+            path = null;
+            nextPathTime = 0f;
 
-            rb.MovePosition(nextPosition);
+            if (distance > stoppingDistance)
+            {
+                float movement = Mathf.Min(
+                    currentSpeed * Time.fixedDeltaTime,
+                    distance - stoppingDistance);
+
+                Vector2 nextPosition = Vector2.MoveTowards(
+                    rb.position,
+                    target,
+                    movement);
+
+                rb.MovePosition(nextPosition);
+            }
+        }
+        else
+        {
+            FollowPath(target);
         }
 
-        // Aunque no avance, sigue rotando para mirar hacia el jugador
+        // Seguimos mirando hacia el jugador
         float angle =
             Mathf.Atan2(direction.y, direction.x)
             * Mathf.Rad2Deg - 90f;
 
         rb.MoveRotation(angle);
+    }
+
+    private void FollowPath(Vector2 target)
+    {
+        // Recalculamos el camino cada cierto tiempo
+        if (Time.time >= nextPathTime)
+        {
+            bool playerMoved =
+                Vector2.Distance(lastPathTarget, target) >= 3f;
+
+            if (path == null || playerMoved)
+            {
+                path = navigationGrid.GetPath(rb.position, target);
+
+                pathIndex = 0;
+
+                lastPathTarget = target;
+            }
+
+            nextPathTime = Time.time + pathRefreshInterval;
+        }
+
+        if (path == null || pathIndex >= path.Count)
+            return;
+
+        Vector2 nextPosition =
+            navigationGrid.GetWorldPosition(path[pathIndex].Value);
+
+        if (Vector2.Distance(rb.position, nextPosition) < 0.05f)
+        {
+            pathIndex++;
+            return;
+        }
+
+        if (!navigationGrid.CanMoveStraight(rb.position, nextPosition))
+            return;
+
+        Vector2 movement = Vector2.MoveTowards(
+            rb.position,
+            nextPosition,
+            currentSpeed * Time.fixedDeltaTime);
+
+        rb.MovePosition(movement);
     }
 
     private void enemieShot()

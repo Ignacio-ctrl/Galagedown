@@ -132,6 +132,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4697bf7b594cb4c44b182aa4cc80e356, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  pathRefreshInterval: 1.5
   speed: 5
   fireInterval: 3
   stoppingDistance: 5
@@ -228,7 +229,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   EnemieHealth: 3
-  checkInterval: 1
   scoreValue: 100
 --- !u!114 &493043311750021003
 MonoBehaviour:
