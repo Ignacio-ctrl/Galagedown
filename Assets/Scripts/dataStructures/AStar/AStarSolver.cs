@@ -22,11 +22,11 @@ public class AStarSolver<T> : IPathfindingSolver<T>
         ISimpleDictionary<GraphNode<T>, Edge<GraphNode<T>>> table =
             new SimpleArrayDictionary<GraphNode<T>, Edge<GraphNode<T>>>();
 
-        // Cola de prioridad
+        // Cola de prioridad para nodos no visitados
         SimpleArrayPriorityQueue<GraphNode<T>> unvisited =
             new SimpleArrayPriorityQueue<GraphNode<T>>();
 
-        // Conjunto de nodos visitados
+        // Conjunto de nodos visitados 
         SimpleArraySet<GraphNode<T>> visited =
             new SimpleArraySet<GraphNode<T>>();
 
@@ -91,7 +91,7 @@ public class AStarSolver<T> : IPathfindingSolver<T>
 
         return null;
     }
-
+    // Genera el camino desde el destino hasta el origen utilizando la tabla de costos y nodos anteriores
     private ISimpleList<GraphNode<T>> GeneratePath( GraphNode<T> destination, ISimpleDictionary<GraphNode<T>, Edge<GraphNode<T>>> table)
     {
         ISimpleStack<GraphNode<T>> reversePath = new SimpleLinkedStack<GraphNode<T>>();

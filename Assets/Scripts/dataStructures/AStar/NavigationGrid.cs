@@ -60,7 +60,7 @@ public class NavigationGrid : MonoBehaviour
             {
                 if (nodes[x, y] == null)
                     continue;
-
+                // Conectamos con los vecinos adyacentes (arriba, abajo, izquierda, derecha)
                 ConnectNode(x, y, x + 1, y);
                 ConnectNode(x, y, x - 1, y);
                 ConnectNode(x, y, x, y + 1);
@@ -69,6 +69,7 @@ public class NavigationGrid : MonoBehaviour
         }
     }
 
+    // Conecta un nodo con su vecino si es posible moverse en línea recta entre ellos
     private void ConnectNode(int x, int y, int nextX, int nextY)
     {
         if (nextX < 0 || nextX >= width || nextY < 0 || nextY >= height)
@@ -87,12 +88,12 @@ public class NavigationGrid : MonoBehaviour
             graph.AddEdge(nodes[x, y], nodes[nextX, nextY], 1);
         }
     }
-
+    // Convierte una celda de la grilla a una posición en el mundo
     public Vector2 GetWorldPosition(Vector2Int cell)
     {
         return origin + new Vector2((cell.x + 0.5f) * cellSize, (cell.y + 0.5f) * cellSize);
     }
-
+    // Convierte una posición en el mundo a una celda de la grilla
     public bool CanMoveStraight(Vector2 from, Vector2 to)
     {
         Vector2 direction = to - from;
@@ -103,13 +104,13 @@ public class NavigationGrid : MonoBehaviour
         RaycastHit2D hit = Physics2D.CircleCast(from, clearance, direction.normalized, direction.magnitude, obstacleLayer);
         return hit.collider == null;
     }
-
+    // Encuentra el nodo más cercano a una posición dada, opcionalmente verificando si hay un camino directo
     private GraphNode<Vector2Int> FindNearestNode(Vector2 position, bool checkPath)
     {
         GraphNode<Vector2Int> nearest = null;
 
         float minDistance = Mathf.Infinity;
-
+        // Recorremos todos los nodos para encontrar el más cercano
         foreach (GraphNode<Vector2Int> node in nodes)
         {
             if (node == null)
@@ -128,10 +129,10 @@ public class NavigationGrid : MonoBehaviour
             minDistance = distance;
             nearest = node;
         }
-
+        // Devolvemos el nodo más cercano encontrado
         return nearest;
     }
-
+    // Obtiene el camino más corto entre dos posiciones en el mundo
     public ISimpleList<GraphNode<Vector2Int>> GetPath(Vector2 start, Vector2 destination)
     {
         var startNode = FindNearestNode(start, true);
@@ -144,9 +145,10 @@ public class NavigationGrid : MonoBehaviour
 
         return solver.GetShortestPath(startNode, destinationNode, graph);
     }
-
+    // Heurística de Manhattan para el algoritmo A*
     private int Heuristic(GraphNode<Vector2Int> current, GraphNode<Vector2Int> destination)
     {
+        // Usamos la distancia Manhattan como heurística
         return Mathf.Abs(destination.Value.x - current.Value.x) + Mathf.Abs(destination.Value.y - current.Value.y);
     }
 }
