@@ -14,12 +14,25 @@ public class Boss2 : MonoBehaviour
    
     [SerializeField] private Transform firePoint;
 
+    private IBossState currentState;
+
+    private enemieHealth bossHealth;
+    private float maxhHealth;
+
+    public float HealthPercentage => bossHealth != null && maxhHealth > 0 ? bossHealth.EnemieHealth / maxhHealth : 1f;
+
     private Transform player;
     private RadialShotWeapon radialWeapon;
     private float tentacleRotation = 0f;
 
     void Start()
     {
+        bossHealth = GetComponent<enemieHealth>();
+
+        if (bossHealth != null) maxhHealth = bossHealth.EnemieHealth;
+
+
+
         radialWeapon = GetComponent<RadialShotWeapon>();
 
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
@@ -44,14 +57,16 @@ public class Boss2 : MonoBehaviour
 
         StartCoroutine(StartAttacksWithDelay());
     }
+    private void Update()
+    {
+        currentState?.Update(this);
+    }
 
     IEnumerator StartAttacksWithDelay()
     {
         yield return new WaitForSeconds(1f);
 
-        InvokeRepeating(nameof(ShootTentacles),0f,tentacleInterval);
-
-        InvokeRepeating(nameof(ShootAtPlayer),1f,aimedShotInterval);
+        ChangeState(new BossNormalState());
     }
 
     void ShootTentacles()
@@ -87,4 +102,39 @@ public class Boss2 : MonoBehaviour
             firePoint.position,
             Quaternion.Euler(0, 0, angle));
     }
+
+
+    public void ChangeState(IBossState newState)
+    {
+        currentState?.Exit(this);
+
+        currentState = newState;
+
+        currentState.Enter(this);
+    }
+    public void StartPhaseAttacks(float multiplier)
+    {
+        InvokeRepeating(nameof(ShootTentacles), 0f,
+            tentacleInterval / multiplier);
+
+        InvokeRepeating(nameof(ShootAtPlayer), 1f,
+            aimedShotInterval / multiplier);
+    }
+
+    public void StopAttacks()
+    {
+        CancelInvoke(nameof(ShootTentacles));
+        CancelInvoke(nameof(ShootAtPlayer));
+    }
+
+    public void SetBossColor(Color color)
+    {
+        SpriteRenderer sprite = GetComponentInChildren<SpriteRenderer>();
+
+        if (sprite != null)
+            sprite.color = color;
+    }
+
+
+
 }

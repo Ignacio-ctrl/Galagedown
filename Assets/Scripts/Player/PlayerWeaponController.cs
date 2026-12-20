@@ -20,9 +20,12 @@ public class PlayerWeaponController : MonoBehaviour
     private readonly int[] ownedTiers = {1,0,0,0};
 
     public static event System.Action<WeaponType> OnWeaponChanged;
+    public static event System.Action OnWeaponStatsChanged;
     public WeaponType CurrentWeaponType => currentWeaponType;
 
     public AbstractWeapon CurrentWeapon => currentWeapon;
+
+    public int CurrentWeaponTier => ownedTiers[(int)currentWeaponType];
 
     private void Awake()
     {
@@ -162,6 +165,7 @@ public class PlayerWeaponController : MonoBehaviour
         ownedTiers[(int)type] = tier;
 
         EquipWeapon(type);
+        OnWeaponStatsChanged?.Invoke();
         Debug.Log(
      "Arma obtenida: " + type +
      " MK-" + tier +
@@ -173,12 +177,16 @@ public class PlayerWeaponController : MonoBehaviour
     {
         foreach (AbstractWeapon weapon in weaponCatalog.Values())
             weapon.AddDamageBonus(amount);
+
+        OnWeaponStatsChanged?.Invoke();
     }
 
     public void AddCadenceBonus(float amount)
     {
         foreach (AbstractWeapon weapon in weaponCatalog.Values())
             weapon.AddCadenceBonus(amount);
+
+        OnWeaponStatsChanged?.Invoke();
     }
 
 }
