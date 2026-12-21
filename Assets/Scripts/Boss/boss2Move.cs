@@ -14,8 +14,19 @@ public class boss2Move : MonoBehaviour
     private Vector2 direccionActual;
     private float timerDireccion;
 
+    private BoxCollider2D mapBounds;
+
+    [SerializeField] private float margenBorde = 3f;
+
     void Start()
     {
+
+        NavigationGrid grid = FindFirstObjectByType<NavigationGrid>();
+
+        if (grid != null)
+        {
+            mapBounds = grid.GetComponent<BoxCollider2D>();
+        }
         // Obtener Rigidbody si existe
         if (usarFisica)
         {
@@ -55,6 +66,9 @@ public class boss2Move : MonoBehaviour
 
     void FixedUpdate()
     {
+
+        ControlarLimites();
+
         if (usarFisica && rb != null)
         {
             // Movimiento con física
@@ -187,6 +201,38 @@ public class boss2Move : MonoBehaviour
         {
             Gizmos.color = Color.red;
             Gizmos.DrawRay(transform.position, rb.linearVelocity.normalized * (rb.linearVelocity.magnitude / velocidad));
+        }
+    }
+
+    private void ControlarLimites()
+    {
+        if (mapBounds == null || rb == null)
+            return;
+
+        Bounds limites = mapBounds.bounds;
+
+        Vector2 posicion = rb.position;
+
+        Vector2 posicionLimitada = new Vector2(
+            Mathf.Clamp(posicion.x,
+                limites.min.x + margenBorde,
+                limites.max.x - margenBorde),
+
+            Mathf.Clamp(posicion.y,
+                limites.min.y + margenBorde,
+                limites.max.y - margenBorde)
+        );
+
+        if (posicion != posicionLimitada)
+        {
+            rb.position = posicionLimitada;
+
+            direccionActual =
+                ((Vector2)limites.center - posicionLimitada).normalized;
+
+            rb.linearVelocity = direccionActual * velocidad;
+
+            timerDireccion = intervaloCambioDireccion;
         }
     }
 }
