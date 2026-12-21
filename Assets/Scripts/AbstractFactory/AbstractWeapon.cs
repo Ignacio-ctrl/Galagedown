@@ -17,6 +17,8 @@ public abstract class AbstractWeapon : MonoBehaviour
 
     //Cadena de decoradores
     private IWeaponStats currentStats;
+    public float CurrentDamage => currentStats.Damage;
+    public float CurrentCooldown => currentStats.Cooldown;
 
     private Transform firePoint;
     private GameObject bulletPrefab;

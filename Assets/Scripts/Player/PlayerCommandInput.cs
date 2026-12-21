@@ -68,7 +68,7 @@ public class PlayerCommandInput : MonoBehaviour
             weaponCommands[3].Execute();
         }
         //volver a arma anterior
-        if (Input.GetKeyDown(KeyCode.Tab))
+        if (Input.GetKeyDown(KeyCode.X))
         {
             previousWeaponCommand.Execute();
         }

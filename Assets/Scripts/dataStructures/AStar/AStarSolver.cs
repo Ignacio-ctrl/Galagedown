@@ -36,15 +36,7 @@ public class AStarSolver<T> : IPathfindingSolver<T>
             return null;
         }
 
-        GraphNode<T>[] vertices = graph.Vertices;
-
-        for (int i = 0; i < vertices.Length; i++)
-        {
-            table.Add(vertices[i], new Edge<GraphNode<T>>(null, int.MaxValue));
-        }
-
-        // El costo inicial es cero
-        table[origin].weight = 0;
+        table.Add(origin, new Edge<GraphNode<T>>(null, 0));
 
         unvisited.Enqueue(origin, heuristic(origin, destination));
 
@@ -68,6 +60,11 @@ public class AStarSolver<T> : IPathfindingSolver<T>
             for (int i = 0; i < neighbors.Count; i++)
             {
                 GraphNode<T> next = neighbors[i].to;
+
+                if (!table.ContainsKey(next))
+                {
+                    table.Add(next, new Edge<GraphNode<T>>(null, int.MaxValue));
+                }
 
                 // g(n): costo acumulado
                 int totalWeight = table[current].weight + neighbors[i].weight;
