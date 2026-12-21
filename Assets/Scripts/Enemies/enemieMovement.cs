@@ -57,6 +57,7 @@ public class enemieMovement : MonoBehaviour, IDifficultyConfigurable
 
         InvokeRepeating(nameof(enemieShot), fireInterval, fireInterval);
 
+        // Buscamos el NavigationGrid en la escena
         navigationGrid = FindFirstObjectByType<NavigationGrid>();
     }
 
@@ -74,7 +75,7 @@ public class enemieMovement : MonoBehaviour, IDifficultyConfigurable
         Vector2 direction = target - rb.position;
 
         float distance = direction.magnitude;
-
+        // Si estamos muy cerca del objetivo, no nos movemos
         if (distance < 0.0001f)
             return;
 
@@ -84,7 +85,7 @@ public class enemieMovement : MonoBehaviour, IDifficultyConfigurable
         {
             path = null;
             nextPathTime = 0f;
-
+            // Nos movemos hacia el objetivo, pero nos detenemos a cierta distancia
             if (distance > stoppingDistance)
             {
                 float movement = Mathf.Min(
@@ -99,7 +100,7 @@ public class enemieMovement : MonoBehaviour, IDifficultyConfigurable
                 rb.MovePosition(nextPosition);
             }
         }
-        else
+        else // Si hay obstáculos, seguimos el camino calculado
         {
             FollowPath(target);
         }
@@ -117,9 +118,10 @@ public class enemieMovement : MonoBehaviour, IDifficultyConfigurable
         // Recalculamos el camino cada cierto tiempo
         if (Time.time >= nextPathTime)
         {
+            // Si el jugador se ha movido lo suficiente, recalculamos el camino
             bool playerMoved =
                 Vector2.Distance(lastPathTarget, target) >= 3f;
-
+            // Si no tenemos camino o el jugador se ha movido, recalculamos el camino
             if (path == null || playerMoved)
             {
                 path = navigationGrid.GetPath(rb.position, target);
@@ -137,13 +139,13 @@ public class enemieMovement : MonoBehaviour, IDifficultyConfigurable
 
         Vector2 nextPosition =
             navigationGrid.GetWorldPosition(path[pathIndex].Value);
-
+        // Nos movemos hacia el siguiente nodo del camino
         if (Vector2.Distance(rb.position, nextPosition) < 0.05f)
         {
             pathIndex++;
             return;
         }
-
+        // Validamos que podamos movernos hacia el siguiente nodo
         if (!navigationGrid.CanMoveStraight(rb.position, nextPosition))
             return;
 

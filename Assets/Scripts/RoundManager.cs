@@ -221,7 +221,7 @@ public class RoundManager : MonoBehaviour
         }
     }
 
-
+    //termina la ronda y muestra el panel de opciones
     void FinishRound()
     {
         roundInProgress = false;
@@ -269,6 +269,7 @@ public class RoundManager : MonoBehaviour
 
         if (ScoreManager.Instance != null)
         {
+            // Calculamos los puntos obtenidos en la ronda
             int pointsEarned = ScoreManager.Instance.CurrentScore - scoreAtRoundStart;
             // Guardamos el puntaje de la ronda en nuestro BST
             ScoreEntry roundEntry = new ScoreEntry("Ronda " + currentRound + " (" + currentSector + ")", pointsEarned);

@@ -25,7 +25,7 @@ public class PlayerInventory : MonoBehaviour
 
         UpdateInventory();
     }
-
+    // Agrega una recompensa al inventario del jugador
     public void AddReward(ShopItem item)
     {
         if (item == null)
@@ -52,7 +52,7 @@ public class PlayerInventory : MonoBehaviour
 
         UpdateInventory();
     }
-
+    // Actualiza el texto del inventario en la UI
     private void UpdateInventory()
     {
         if (inventoryText == null)

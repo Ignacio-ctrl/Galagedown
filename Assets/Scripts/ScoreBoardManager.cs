@@ -30,10 +30,11 @@ public class ScoreboardManager : MonoBehaviour
     // Guardamos el puntaje de una partida terminada
     public static void SaveMatchScore(int score)
     {
+        // Obtenemos el contador de partidas guardadas
         int count = PlayerPrefs.GetInt("ScoreCount", 0);
-
+        // Guardamos el puntaje con un nombre único basado en el contador
         PlayerPrefs.SetInt("Score_" + count, score);
-
+        // Incrementamos el contador de partidas guardadas
         PlayerPrefs.SetInt("ScoreCount", count + 1);
 
         PlayerPrefs.Save();
@@ -53,12 +54,12 @@ public class ScoreboardManager : MonoBehaviour
             AddScoreToBoard(name, score);
         }
     }
-
+    // Agregamos un puntaje al AVL
     public void AddScoreToBoard(string name, int score)
     {
         scoreboardTree.Insert(new ScoreEntry(name, score));
     }
-
+    // Mostramos los puntajes en el panel de UI
     public void MostrarScoreboard()
     {
         if (textoListaPuntajes == null)

@@ -6,6 +6,7 @@ public class AStarSolver<T> : IPathfindingSolver<T>
 {
     private Func<GraphNode<T>, GraphNode<T>, int> heuristic;
 
+    // Constructor que recibe la función heurística
     public AStarSolver(Func<GraphNode<T>, GraphNode<T>, int> heuristic)
     {
         this.heuristic = heuristic;
@@ -29,7 +30,7 @@ public class AStarSolver<T> : IPathfindingSolver<T>
         // Conjunto de nodos visitados 
         SimpleArraySet<GraphNode<T>> visited =
             new SimpleArraySet<GraphNode<T>>();
-
+        // Verificamos que el origen y destino existan en el grafo
         if (!graph.ContainsVertex(origin) || !graph.ContainsVertex(destination))
         {
             return null;

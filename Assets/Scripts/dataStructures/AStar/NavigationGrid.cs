@@ -24,13 +24,14 @@ public class NavigationGrid : MonoBehaviour
 
     private void BuildGraph()
     {
+        // Obtenemos los límites del mapa a partir del BoxCollider2D
         Bounds bounds = mapBounds.bounds;
 
         origin = bounds.min;
-
+        // Calculamos el tamaño de la grilla en función del tamaño del mapa y el tamaño de celda
         width = Mathf.FloorToInt(bounds.size.x / cellSize);
         height = Mathf.FloorToInt(bounds.size.y / cellSize);
-
+        // Inicializamos la matriz de nodos
         nodes = new GraphNode<Vector2Int>[width, height];
 
         // Creamos los nodos libres de obstaculos
@@ -38,17 +39,18 @@ public class NavigationGrid : MonoBehaviour
         {
             for (int y = 0; y < height; y++)
             {
+                // Creamos un nodo para la celda actual
                 Vector2Int cell = new Vector2Int(x, y);
 
                 Vector2 position = GetWorldPosition(cell);
-
+                // Verificamos si hay un obstáculo en la posición del nodo
                 if (Physics2D.OverlapCircle(position, clearance, obstacleLayer) != null)
                 {
                     continue;
                 }
-
+                // Creamos un nodo para la celda libre
                 nodes[x, y] = new GraphNode<Vector2Int>(cell);
-
+                // Agregamos el nodo al grafo
                 graph.AddVertex(nodes[x, y]);
             }
         }
@@ -72,14 +74,15 @@ public class NavigationGrid : MonoBehaviour
     // Conecta un nodo con su vecino si es posible moverse en línea recta entre ellos
     private void ConnectNode(int x, int y, int nextX, int nextY)
     {
+        // Verificamos que las coordenadas del vecino estén dentro de los límites de la grilla
         if (nextX < 0 || nextX >= width || nextY < 0 || nextY >= height)
         {
             return;
         }
-
+        // Verificamos que el vecino exista (no sea un obstáculo)
         if (nodes[nextX, nextY] == null)
             return;
-
+        // Obtenemos las posiciones en el mundo de los nodos actual y vecino
         Vector2 from = GetWorldPosition(nodes[x, y].Value);
         Vector2 to = GetWorldPosition(nodes[nextX, nextY].Value);
 
@@ -96,11 +99,12 @@ public class NavigationGrid : MonoBehaviour
     // Convierte una posición en el mundo a una celda de la grilla
     public bool CanMoveStraight(Vector2 from, Vector2 to)
     {
+        // Calculamos la dirección del movimiento
         Vector2 direction = to - from;
-
+        // Si la dirección es muy pequeña, consideramos que podemos movernos
         if (direction.magnitude < 0.001f)
             return true;
-
+        // Realizamos un CircleCast para verificar si hay obstáculos en el camino
         RaycastHit2D hit = Physics2D.CircleCast(from, clearance, direction.normalized, direction.magnitude, obstacleLayer);
         return hit.collider == null;
     }
@@ -108,7 +112,7 @@ public class NavigationGrid : MonoBehaviour
     private GraphNode<Vector2Int> FindNearestNode(Vector2 position, bool checkPath)
     {
         GraphNode<Vector2Int> nearest = null;
-
+        // Inicializamos la distancia mínima como infinito
         float minDistance = Mathf.Infinity;
         // Recorremos todos los nodos para encontrar el más cercano
         foreach (GraphNode<Vector2Int> node in nodes)
@@ -122,10 +126,11 @@ public class NavigationGrid : MonoBehaviour
 
             if (distance >= minDistance)
                 continue;
-
+            
+            // Verificamos si hay un camino directo hacia el nodo
             if (checkPath && !CanMoveStraight(position, nodePosition))
                 continue;
-
+            // Actualizamos el nodo más cercano y la distancia mínima
             minDistance = distance;
             nearest = node;
         }
@@ -140,7 +145,7 @@ public class NavigationGrid : MonoBehaviour
 
         if (startNode == null || destinationNode == null)
             return null;
-
+        // Creamos una instancia del solver A* con la heurística de Manhattan
         AStarSolver<Vector2Int> solver = new AStarSolver<Vector2Int>(Heuristic);
 
         return solver.GetShortestPath(startNode, destinationNode, graph);
